@@ -497,9 +497,13 @@ FTウェイト（¥21,000/個）</span>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   // 静的なコピーではフォームは送れない（お問い合わせなど）。
-  // 製品一覧の検索（#productSearch）だけは js/static-search.js がブラウザの中で動かすので止めない
-  document.querySelectorAll('form:not(#productSearch) input, form:not(#productSearch) select, form:not(#productSearch) textarea, form:not(#productSearch) button')
-    .forEach(function (el) { el.disabled = true; el.title = '見た目確認用のため、動きません'; });
+  // 入力欄とプルダウンは触れるようにし、送信だけを止める（先方の要望 2026-11-30）。
+  // 製品一覧の検索（#productSearch）は js/static-search.js がブラウザの中で動かすので止めない
+  document.querySelectorAll('form:not(#productSearch)').forEach(function (form) {
+    form.addEventListener('submit', function (e) { e.preventDefault(); });
+    form.querySelectorAll('button[type="submit"], input[type="submit"], button:not([type])')
+      .forEach(function (el) { el.disabled = true; el.title = '見た目確認用のため、送信はできません'; });
+  });
 });
 </script>
 <script>
