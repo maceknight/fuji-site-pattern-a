@@ -626,6 +626,10 @@ h1.page-label-bar { margin: 0; font-size: inherit; font-weight: inherit; line-he
     font-family: inherit; font-size: 11px; color: var(--stone); letter-spacing: .04em;
     cursor: pointer; transition: border-color .2s, color .2s;
 }
+/* 商品名の横の「？ 詳細」（先方の指定 2026-12-01）。名前が長いときはボタンが次の行に回る */
+.pd-name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 8px; }
+.pd-name-row .pd-name { margin-bottom: 0; }
+.pd-name-row .pd-help-btn { margin: 0; }
 .pd-help-btn:hover, .pd-help-btn:focus-visible { border-color: var(--stone); color: var(--ink); }
 .pd-help-mark {
     width: 16px; height: 16px; border-radius: 50%;
