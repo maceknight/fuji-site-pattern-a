@@ -202,8 +202,7 @@
 
                         <div class="pd-badges">
                                     <span class="pd-badge pd-badge--kind">Side Chair</span>
-                                <span class="pd-badge pd-badge--format">単品</span>
-                                    <span class="pd-badge pd-badge--stock" style="--badge:#047857">在庫品</span>
+                                                    <span class="pd-badge pd-badge--stock" style="--badge:#047857">在庫品</span>
                                                     <span class="pd-badge pd-badge--colors">4 colors</span>
                             </div>
 
@@ -260,42 +259,42 @@
             <div class="pva-opts">
                                                         <button type="button" class="pva-opt"
                             data-label="Beige"
-                            data-img="uploads/app/a6c0a9363e89d2f1.png"
-                            data-thumb="uploads/app/a6c0a9363e89d2f1_thumb.png"
+                            data-img="uploads/app/f885799edb76424a.jpg"
+                            data-thumb="uploads/app/f885799edb76424a_thumb.jpg"
                             data-color="#c7c2bd"
                             data-tags="[]"
                             >
-                                                    <img class="pva-swatch" src="uploads/app/a6c0a9363e89d2f1_chip.png" alt="" loading="lazy" decoding="async" width="16" height="16">
+                                                    <img class="pva-swatch" src="uploads/app/f885799edb76424a_chip.jpg" alt="" loading="lazy" decoding="async" width="16" height="16">
                                                 <span class="pva-text">Beige</span>
                                             </button>
                                                         <button type="button" class="pva-opt"
                             data-label="Black"
-                            data-img="uploads/app/a9a58c8a6cebfdf3.png"
-                            data-thumb="uploads/app/a9a58c8a6cebfdf3_thumb.png"
+                            data-img="uploads/app/dce0615d2d3af9df.jpg"
+                            data-thumb="uploads/app/dce0615d2d3af9df_thumb.jpg"
                             data-color="#383838"
                             data-tags="[]"
                             >
-                                                    <img class="pva-swatch" src="uploads/app/a9a58c8a6cebfdf3_chip.png" alt="" loading="lazy" decoding="async" width="16" height="16">
+                                                    <img class="pva-swatch" src="uploads/app/dce0615d2d3af9df_chip.jpg" alt="" loading="lazy" decoding="async" width="16" height="16">
                                                 <span class="pva-text">Black</span>
                                             </button>
                                                         <button type="button" class="pva-opt"
                             data-label="Orange（限定）"
-                            data-img="uploads/app/12756294a3a20947.png"
-                            data-thumb="uploads/app/12756294a3a20947_thumb.png"
+                            data-img="uploads/app/a70c5b7a2cc2f1a8.jpg"
+                            data-thumb="uploads/app/a70c5b7a2cc2f1a8_thumb.jpg"
                             data-color="#f26e26"
                             data-tags="[]"
                             >
-                                                    <img class="pva-swatch" src="uploads/app/12756294a3a20947_chip.png" alt="" loading="lazy" decoding="async" width="16" height="16">
+                                                    <img class="pva-swatch" src="uploads/app/a70c5b7a2cc2f1a8_chip.jpg" alt="" loading="lazy" decoding="async" width="16" height="16">
                                                 <span class="pva-text">Orange（限定）</span>
                                             </button>
                                                         <button type="button" class="pva-opt"
                             data-label="Blue（限定）"
-                            data-img="uploads/app/4667ddc063798164.png"
-                            data-thumb="uploads/app/4667ddc063798164_thumb.png"
+                            data-img="uploads/app/8663e17d0035c950.jpg"
+                            data-thumb="uploads/app/8663e17d0035c950_thumb.jpg"
                             data-color="#508b87"
                             data-tags="[]"
                             >
-                                                    <img class="pva-swatch" src="uploads/app/4667ddc063798164_chip.png" alt="" loading="lazy" decoding="async" width="16" height="16">
+                                                    <img class="pva-swatch" src="uploads/app/8663e17d0035c950_chip.jpg" alt="" loading="lazy" decoding="async" width="16" height="16">
                                                 <span class="pva-text">Blue（限定）</span>
                                             </button>
                             </div>
@@ -514,7 +513,8 @@ document.addEventListener('DOMContentLoaded', function () {
     box.id = 'designSwitch';
     box.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:3000;display:flex;border:1px solid #c8b89a;'
       + "font:11px/1 'Noto Sans JP',sans-serif;letter-spacing:.06em;background:#1a1a18;opacity:.94;";
-    [['現行', ''], ['改善案', 'b'], ['思いっきり版', 'bold']].forEach(function (d) {
+    // 思いっきり版は先方の指定で切り替えから外す（2026-11-30）。?design=bold を直接付ければ今も見られる
+    [['現行', ''], ['改善案', 'b']].forEach(function (d) {
       var a = document.createElement('a');
       a.textContent = d[0];
       a.href = withDesign(location.href, d[1]);

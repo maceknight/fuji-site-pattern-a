@@ -202,8 +202,7 @@
 
                         <div class="pd-badges">
                                     <span class="pd-badge pd-badge--kind">Lounge Chair</span>
-                                <span class="pd-badge pd-badge--format">単品</span>
-                                    <span class="pd-badge pd-badge--stock" style="--badge:#047857">在庫品</span>
+                                                    <span class="pd-badge pd-badge--stock" style="--badge:#047857">在庫品</span>
                                                     <span class="pd-badge pd-badge--colors">2 colors</span>
                             </div>
 
@@ -264,22 +263,22 @@
             <div class="pva-opts">
                                                         <button type="button" class="pva-opt"
                             data-label="Beige"
-                            data-img=""
-                            data-thumb=""
+                            data-img="uploads/app/f885799edb76424a.jpg"
+                            data-thumb="uploads/app/f885799edb76424a_thumb.jpg"
                             data-color="#c7c2bd"
                             data-tags="[]"
                             >
-                                                    <span class="pva-swatch" style="background:#c7c2bd"></span>
+                                                    <img class="pva-swatch" src="uploads/app/f885799edb76424a_chip.jpg" alt="" loading="lazy" decoding="async" width="16" height="16">
                                                 <span class="pva-text">Beige</span>
                                             </button>
                                                         <button type="button" class="pva-opt"
                             data-label="Black"
-                            data-img="uploads/app/16bcf71c19bb0949.png"
-                            data-thumb="uploads/app/16bcf71c19bb0949_thumb.png"
+                            data-img="uploads/app/dce0615d2d3af9df.jpg"
+                            data-thumb="uploads/app/dce0615d2d3af9df_thumb.jpg"
                             data-color="#383838"
                             data-tags="[]"
                             >
-                                                    <img class="pva-swatch" src="uploads/app/16bcf71c19bb0949_chip.png" alt="" loading="lazy" decoding="async" width="16" height="16">
+                                                    <img class="pva-swatch" src="uploads/app/dce0615d2d3af9df_chip.jpg" alt="" loading="lazy" decoding="async" width="16" height="16">
                                                 <span class="pva-text">Black</span>
                                             </button>
                             </div>
@@ -498,7 +497,8 @@ document.addEventListener('DOMContentLoaded', function () {
     box.id = 'designSwitch';
     box.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:3000;display:flex;border:1px solid #c8b89a;'
       + "font:11px/1 'Noto Sans JP',sans-serif;letter-spacing:.06em;background:#1a1a18;opacity:.94;";
-    [['現行', ''], ['改善案', 'b'], ['思いっきり版', 'bold']].forEach(function (d) {
+    // 思いっきり版は先方の指定で切り替えから外す（2026-11-30）。?design=bold を直接付ければ今も見られる
+    [['現行', ''], ['改善案', 'b']].forEach(function (d) {
       var a = document.createElement('a');
       a.textContent = d[0];
       a.href = withDesign(location.href, d[1]);

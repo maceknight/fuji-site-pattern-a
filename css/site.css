@@ -984,6 +984,9 @@ h1.page-label-bar { margin: 0; font-size: inherit; font-weight: inherit; line-he
 /* トップの3枚の写真（カテゴリ）：リンクの下線が写真の下の文字に青く出ていた */
 .hp-product-card { text-decoration: none; color: inherit; }
 
+/* 会社概要の表：見出し「会社概要」の下線と表の上の線が2本並んでいたので、表の上の線を外す（先方の指摘 2026-11-30） */
+.about-table tr:first-child { border-top: none; }
+
 /* ── 会社概要の表：細い画面では見出しの下に値を置く ──
    現行サイトに合わせて経歴・歴代経営者など長い項目が増えたため、横並びのままだと値の列が細く折り返しだらけになる */
 @media (max-width: 600px) {

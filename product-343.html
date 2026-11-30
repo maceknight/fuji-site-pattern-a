@@ -201,8 +201,7 @@
 
                         <div class="pd-badges">
                                     <span class="pd-badge pd-badge--kind">BBQ Grill</span>
-                                <span class="pd-badge pd-badge--format">単品</span>
-                                    <span class="pd-badge pd-badge--stock" style="--badge:#F97316">受注生産品</span>
+                                                    <span class="pd-badge pd-badge--stock" style="--badge:#F97316">受注生産品</span>
                                             </div>
 
                             <p class="pd-desc">立消安全装置付、水槽式の卓上ガスロースターです。<br />
@@ -392,7 +391,8 @@ document.addEventListener('DOMContentLoaded', function () {
     box.id = 'designSwitch';
     box.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:3000;display:flex;border:1px solid #c8b89a;'
       + "font:11px/1 'Noto Sans JP',sans-serif;letter-spacing:.06em;background:#1a1a18;opacity:.94;";
-    [['現行', ''], ['改善案', 'b'], ['思いっきり版', 'bold']].forEach(function (d) {
+    // 思いっきり版は先方の指定で切り替えから外す（2026-11-30）。?design=bold を直接付ければ今も見られる
+    [['現行', ''], ['改善案', 'b']].forEach(function (d) {
       var a = document.createElement('a');
       a.textContent = d[0];
       a.href = withDesign(location.href, d[1]);
