@@ -417,6 +417,12 @@
                     mainImg.src = thumb.dataset.full;
                     mainImg.alt = thumb.dataset.alt || mainImg.alt;
                 }
+                // 写真の注釈の札も、押した写真のものに替える（無ければ隠す）
+                var tag = document.getElementById('pdImgTag');
+                if (tag) {
+                    tag.textContent = thumb.dataset.note || '';
+                    tag.hidden = !thumb.dataset.note;
+                }
                 // 2枚目以降は撮影が異なり寸法線の座標が合わないため、マーカーは隠す
                 window.pdMainImgIsTop = index === 0;
                 updateSizeMarkers();
