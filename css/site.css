@@ -626,6 +626,9 @@ h1.page-label-bar { margin: 0; font-size: inherit; font-weight: inherit; line-he
     font-family: inherit; font-size: 11px; color: var(--stone); letter-spacing: .04em;
     cursor: pointer; transition: border-color .2s, color .2s;
 }
+/* 仕様表のカタログページ（WEBカタログへのリンク）。青にせず文字の色のまま下線（先方の指定 2026-12-01） */
+.pd-catalog-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.pd-catalog-link:hover { opacity: .7; }
 /* 商品名の横の「？ 詳細」（先方の指定 2026-12-01）。名前が長いときはボタンが次の行に回る */
 .pd-name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 8px; }
 .pd-name-row .pd-name { margin-bottom: 0; }
