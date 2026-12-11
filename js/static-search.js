@@ -107,10 +107,56 @@
         label.appendChild(clear);
         box.appendChild(label);
 
-        if (hits.length) {
+        // 大分類をまたいだ結果は大分類ごとに分け、「大分類で絞る」を置く（products.php と同じ。宿題⑥ 2026-12-11）
+        var catSelect = form.querySelector('#searchCat');
+        var groups = [];
+        if (!c.cat && catSelect) {
+            var byCat = {};
+            hits.forEach(function (h) { (byCat[h.p.cat] = byCat[h.p.cat] || []).push(h); });
+            Array.prototype.forEach.call(catSelect.options, function (o) {
+                if (o.value && byCat[o.value]) { groups.push({ slug: o.value, name: o.textContent.trim(), hits: byCat[o.value] }); delete byCat[o.value]; }
+            });
+            var rest = [];
+            Object.keys(byCat).forEach(function (k) { rest = rest.concat(byCat[k]); });
+            if (rest.length) groups.push({ slug: '', name: 'その他', hits: rest });
+        }
+        var grouped = groups.length > 1;
+        if (!grouped) groups = [{ slug: '', name: '', hits: hits }];
+        if (hits.length && grouped) {
+            var cats = document.createElement('p');
+            cats.className = 'search-cats';
+            cats.innerHTML = '<span class="search-cats-label">大分類で絞る：</span>';
+            groups.forEach(function (g) {
+                if (!g.slug) return;
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = g.name;
+                var n = document.createElement('span');
+                n.textContent = '（' + g.hits.length + '）';
+                b.appendChild(n);
+                b.addEventListener('click', function () {
+                    catSelect.value = g.slug;
+                    catSelect.dispatchEvent(new Event('change'));
+                    run(true);
+                });
+                cats.appendChild(b);
+            });
+            box.appendChild(cats);
+        }
+
+        if (hits.length) groups.forEach(function (g) {
+            if (grouped) {
+                var title = document.createElement('p');
+                title.className = 'search-group-title';
+                title.textContent = g.name;
+                var cnt = document.createElement('span');
+                cnt.textContent = g.hits.length + '件';
+                title.appendChild(cnt);
+                box.appendChild(title);
+            }
             var grid = document.createElement('div');
             grid.className = 'cat-grid';
-            hits.forEach(function (h) {
+            g.hits.forEach(function (h) {
                 var cell = document.createElement('div');
                 cell.className = 'search-hit';
                 cell.innerHTML = h.p.card;
@@ -123,7 +169,8 @@
                 grid.appendChild(cell);
             });
             box.appendChild(grid);
-        } else {
+        });
+        if (!hits.length) {
             var empty = document.createElement('p');
             empty.className = 'empty-note';
             empty.textContent = '該当する製品が見つかりませんでした。品番の一部やブランド名でもお探しいただけます。';

@@ -903,6 +903,13 @@ h1.page-label-bar { margin: 0; font-size: inherit; font-weight: inherit; line-he
 .search-hit-parts { font-size: 10px; color: var(--stone); line-height: 1.4; max-width: 120px; }
 /* 検索条件の見出しは、テーマの大文字表記だと「W(MM)」のようになるのでそのまま出す */
 #search-results .results-label { text-transform: none; letter-spacing: .08em; }
+/* 大分類をまたいだ検索結果：大分類で絞るリンクと、大分類ごとの見出し（先方の宿題⑥ 2026-12-11） */
+.search-cats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; font-size: 12px; margin: 4px 0 18px; }
+.search-cats-label { color: var(--stone); }
+.search-cats a, .search-cats button { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.search-cats a span, .search-cats button span { color: var(--stone); }
+.search-group-title { display: flex; align-items: baseline; gap: 10px; font-size: 14px; letter-spacing: .08em; margin: 26px 0 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(0,0,0,.12); }
+.search-group-title span { font-size: 11px; color: var(--stone); }
 
 /* ── 商品詳細：先方アプリの詳細ページに合わせた見出し・札・仕様 ── */
 .pd-category { letter-spacing: .14em; margin-bottom: 4px; }

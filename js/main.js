@@ -903,6 +903,9 @@
         var shownBy = null; // いま左に出している写真の持ち主（.pva-opt）
         // 選んだ値の写真で左のメイン画像を差し替えるか（#pdPicker の data-swap-image。いまは先方の要望で止めている）
         var swapMain = picker.dataset.swapImage === '1';
+        // 管理画面でサブ画像を紐づけた値（data-photo）は、swapMain と関係なく押すとその写真に替わる（宿題① 2026-12-11）
+        function photoOf(o) { return o.dataset.photo || (swapMain ? o.dataset.img : ''); }
+        var hasPhotos = !!picker.querySelector('.pva-opt[data-photo]');
         // 「この製品について問い合わせる」リンクに選択中のバリエーションを引き継ぐ
         var cta = document.querySelector('.pd-cta');
         var ctaBaseHref = cta ? cta.getAttribute('href') : '';
@@ -955,8 +958,9 @@
         }
 
         function showOnMain(opt) {
-            if (!mainImg || !opt.dataset.img) return;
-            mainImg.src = opt.dataset.img;
+            var src = photoOf(opt);
+            if (!mainImg || !src) return;
+            mainImg.src = src;
             mainImg.alt = opt.dataset.label || '';
             main.classList.add('pva-variant');
             shownBy = opt;
@@ -970,6 +974,8 @@
             mainImg.src = original.src;
             mainImg.alt = original.alt;
             main.classList.remove('pva-variant');
+            // サムネイルで別の写真にしていたときも、選択の印を1枚目に戻す
+            document.querySelectorAll('.pd-gallery-thumb').forEach(function (t, i) { t.classList.toggle('active', i === 0); });
             window.pdMainImgIsTop = true;
             updateSizeMarkers();
         }
@@ -977,7 +983,7 @@
         function refreshMain() {
             if (shownBy && shownBy.getAttribute('aria-pressed') === 'true' && !shownBy.closest('.pva-step').hidden) return;
             var picks = steps.filter(function (s) { return !s.hidden; }).map(selected)
-                .filter(function (o) { return o && o.dataset.img; });
+                .filter(function (o) { return o && photoOf(o); });
             if (picks.length) showOnMain(picks[picks.length - 1]); else restoreMain();
         }
 
@@ -1028,7 +1034,7 @@
                 if (!hideStep && num) num.textContent = CIRCLED[n] || (n + 1) + '.';
                 if (!hideStep) n++;
             });
-            if (swapMain) refreshMain();
+            if (swapMain || hasPhotos) refreshMain();
             updateInquiryLink();
             if (summary) {
                 var picks = steps.filter(function (s) { return !s.hidden; }).map(selected)
@@ -1046,7 +1052,7 @@
                 opts(step).forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
                 if (!was) opt.setAttribute('aria-pressed', 'true');
                 clearDependents(step.dataset.group);
-                if (swapMain && !was && opt.dataset.img) showOnMain(opt);
+                if (!was && photoOf(opt)) showOnMain(opt);
                 apply();
             });
             opt.addEventListener('dblclick', function () {
