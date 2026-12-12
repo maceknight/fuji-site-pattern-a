@@ -1086,6 +1086,27 @@
         var map = {};
         try { map = JSON.parse(form.dataset.fields || '{}'); } catch (e) { return; }
 
+        // 大分類のボタン（案A）：押すとカテゴリの欄を切り替える。キーワードが入っているか、検索結果を見ているときはそのまま検索する
+        var chips = form.querySelector('.search-chips');
+        if (chips) {
+            chips.hidden = false;
+            form.classList.add('has-chips');
+            chips.querySelectorAll('button').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    chips.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+                    select.value = b.dataset.cat;
+                    select.dispatchEvent(new Event('change'));
+                    var q = form.querySelector('input[name="q"]');
+                    if ((q && q.value.trim() !== '') || document.getElementById('search-results')) {
+                        if (form.requestSubmit) form.requestSubmit(); else form.submit();   // 公開プレビューの検索（submit を受ける）でも動くように
+                    }
+                });
+            });
+            select.addEventListener('change', function () {
+                chips.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o.dataset.cat === select.value ? 'true' : 'false'); });
+            });
+        }
+
         select.addEventListener('change', function () {
             var fields = map[select.value] || map[''] || {};
             // 入力済みの値は、同じ項目なら引き継ぐ

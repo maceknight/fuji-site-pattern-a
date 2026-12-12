@@ -886,6 +886,16 @@ h1.page-label-bar { margin: 0; font-size: inherit; font-weight: inherit; line-he
 }
 .search-cat:focus { border-color: var(--warm); }
 .search-bar .search-submit { padding: 9px 22px; }
+/* 先に大分類を選ぶボタン（先方の残りの課題⑥ 案A 2026-12-12）。ボタンが出ているときはカテゴリの欄を隠す */
+.search-chips { display: flex; flex-wrap: wrap; gap: 6px; max-width: 760px; margin-bottom: 10px; }
+.search-chips[hidden] { display: none; }
+.search-chips button {
+    border: 1px solid var(--fog); background: var(--white); color: var(--ink); cursor: pointer;
+    font-family: inherit; font-size: 11.5px; letter-spacing: .04em; padding: 5px 11px; line-height: 1.4;
+}
+.search-chips button:hover { border-color: var(--warm); }
+.search-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
+#productSearch.has-chips .search-cat { display: none; }
 .search-more { margin-top: 10px; }
 .search-more > summary {
     display: inline-block; cursor: pointer; list-style: none;
