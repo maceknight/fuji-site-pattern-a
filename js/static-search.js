@@ -229,7 +229,12 @@
             if (input) { input.value = v; anyRange = true; }
         });
         var more = form.querySelector('.search-more');
-        if (more && anyRange) more.open = true;
+        if (more && anyRange) {
+            more.open = true;
+            more.hidden = false;   // 大分類を選ぶまで隠す（js/main.js の案B）が、範囲が入っていれば出す
+            var hint = form.querySelector('.search-more-hint');
+            if (hint) hint.hidden = true;
+        }
         run(false);
     }
 })();

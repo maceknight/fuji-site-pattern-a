@@ -1102,9 +1102,28 @@
                     }
                 });
             });
+            // 案B：サイズ・重量の絞り込みは、大分類を選ぶまで出さない（項目が大分類ごとに違うため）。
+            // 大分類なしで範囲が入っているとき（URL から開いたときなど）はそのまま出す
+            var more = form.querySelector('.search-more');
+            var hint = null;
+            if (more) {
+                hint = document.createElement('p');
+                hint.className = 'search-more-hint';
+                hint.textContent = '大分類を選ぶと、サイズ・重量でも絞り込めます';
+                more.parentNode.insertBefore(hint, more.nextSibling);
+            }
+            var syncMore = function () {
+                if (!more) return;
+                var filled = Array.prototype.some.call(more.querySelectorAll('input'), function (i) { return i.value !== ''; });
+                var show = select.value !== '' || filled;
+                more.hidden = !show;
+                hint.hidden = show;
+            };
             select.addEventListener('change', function () {
                 chips.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o.dataset.cat === select.value ? 'true' : 'false'); });
+                syncMore();
             });
+            syncMore();
         }
 
         select.addEventListener('change', function () {
