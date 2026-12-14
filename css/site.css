@@ -886,9 +886,12 @@ h1.page-label-bar { margin: 0; font-size: inherit; font-weight: inherit; line-he
 }
 .search-cat:focus { border-color: var(--warm); }
 .search-bar .search-submit { padding: 9px 22px; }
-/* 先に大分類を選ぶボタン（先方の残りの課題⑥ 案A 2026-12-12）。ボタンが出ているときはカテゴリの欄を隠す */
-.search-chips { display: flex; flex-wrap: wrap; gap: 6px; max-width: 760px; margin-bottom: 10px; }
-.search-chips[hidden] { display: none; }
+/* 分類のボタン（先方の残りの課題⑥ 2026-12-14）。「分類・サイズ・重量で絞り込む」を開いた中に、
+   親分類 → さらに絞る（大分類）→ 寸法の順に並べる。ボタンが出ているときは、JS なしの代わりのカテゴリの欄を隠す */
+.search-step { flex: 1 1 100%; display: flex; align-items: baseline; gap: 6px 12px; }
+.search-step[hidden] { display: none; }
+.search-step-label { flex: 0 0 auto; min-width: 5em; font-size: 10.5px; color: var(--stone); letter-spacing: .04em; }
+.search-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .search-chips button {
     border: 1px solid var(--fog); background: var(--white); color: var(--ink); cursor: pointer;
     font-family: inherit; font-size: 11.5px; letter-spacing: .04em; padding: 5px 11px; line-height: 1.4;
@@ -896,8 +899,8 @@ h1.page-label-bar { margin: 0; font-size: inherit; font-weight: inherit; line-he
 .search-chips button:hover { border-color: var(--warm); }
 .search-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
 #productSearch.has-chips .search-cat { display: none; }
-.search-more[hidden] { display: none; }
-.search-more-hint { margin-top: 10px; font-size: 11.5px; color: var(--stone); letter-spacing: .04em; }
+.search-ranges[hidden] { display: none; }
+.search-more-hint { flex: 1 1 100%; margin: 0; font-size: 11.5px; color: var(--stone); letter-spacing: .04em; }
 .search-more-hint[hidden] { display: none; }
 .search-more { margin-top: 10px; }
 .search-more > summary {
@@ -911,6 +914,7 @@ h1.page-label-bar { margin: 0; font-size: inherit; font-weight: inherit; line-he
 .search-more .search-filters { margin-top: 8px; }
 @media (max-width: 600px) {
     .search-cat { flex: 1 1 auto; }
+    .search-step { flex-direction: column; gap: 6px; }
 }
 .search-hit { display: flex; flex-direction: column; gap: 4px; }
 .search-hit-parts { font-size: 10px; color: var(--stone); line-height: 1.4; max-width: 120px; }

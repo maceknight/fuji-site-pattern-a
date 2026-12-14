@@ -1085,50 +1085,33 @@
         if (!form || !select || !box) return;
         var map = {};
         try { map = JSON.parse(form.dataset.fields || '{}'); } catch (e) { return; }
+        var groups = {};
+        try { groups = JSON.parse(form.dataset.groups || '{}'); } catch (e) { groups = {}; }
+        var grpInput = document.getElementById('searchGrp');
+        var hint = form.querySelector('.search-more-hint');
 
-        // 大分類のボタン（案A）：押すとカテゴリの欄を切り替える。キーワードが入っているか、検索結果を見ているときはそのまま検索する
-        var chips = form.querySelector('.search-chips');
-        if (chips) {
-            chips.hidden = false;
-            form.classList.add('has-chips');
-            chips.querySelectorAll('button').forEach(function (b) {
-                b.addEventListener('click', function () {
-                    chips.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-                    select.value = b.dataset.cat;
-                    select.dispatchEvent(new Event('change'));
-                    var q = form.querySelector('input[name="q"]');
-                    if ((q && q.value.trim() !== '') || document.getElementById('search-results')) {
-                        if (form.requestSubmit) form.requestSubmit(); else form.submit();   // 公開プレビューの検索（submit を受ける）でも動くように
-                    }
-                });
-            });
-            // 案B：サイズ・重量の絞り込みは、大分類を選ぶまで出さない（項目が大分類ごとに違うため）。
-            // 大分類なしで範囲が入っているとき（URL から開いたときなど）はそのまま出す
-            var more = form.querySelector('.search-more');
-            var hint = null;
-            if (more) {
-                hint = document.createElement('p');
-                hint.className = 'search-more-hint';
-                hint.textContent = '大分類を選ぶと、サイズ・重量でも絞り込めます';
-                more.parentNode.insertBefore(hint, more.nextSibling);
-            }
-            var syncMore = function () {
-                if (!more) return;
-                var filled = Array.prototype.some.call(more.querySelectorAll('input'), function (i) { return i.value !== ''; });
-                var show = select.value !== '' || filled;
-                more.hidden = !show;
-                hint.hidden = show;
-            };
-            select.addEventListener('change', function () {
-                chips.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o.dataset.cat === select.value ? 'true' : 'false'); });
-                syncMore();
-            });
-            syncMore();
-        }
+        // 分類のボタン（先方の残りの課題⑥ 2026-12-14）：「分類・サイズ・重量で絞り込む」を開いた中で、
+        // 親分類（パラソル／ベース／チェア・ソファ・ベンチ…）→ 中に大分類が2つ以上あれば「さらに絞る」。
+        // JS が動くときは、カテゴリの欄（JS なしの代わり）を隠してボタンを出す
+        form.classList.add('has-chips');
+        var mainStep = form.querySelector('.search-step:not(.search-step-sub)');
+        if (mainStep) mainStep.hidden = false;
 
-        select.addEventListener('change', function () {
-            var fields = map[select.value] || map[''] || {};
-            // 入力済みの値は、同じ項目なら引き継ぐ
+        var current = function () { return { grp: grpInput ? grpInput.value : '', cat: select.value }; };
+        var groupOf = function (slug) {
+            var found = '';
+            Object.keys(groups).forEach(function (key) { if (groups[key].indexOf(slug) !== -1) found = key; });
+            return found;
+        };
+        var fieldsFor = function (c) {
+            if (c.cat) return map[c.cat] || map[''] || {};
+            if (c.grp) return map['grp:' + c.grp] || map[''] || {};
+            return map[''] || {};
+        };
+
+        // 寸法の項目を、いまの分類のものに入れ替える。入力済みの値は、同じ項目なら引き継ぐ
+        var renderRanges = function () {
+            var fields = fieldsFor(current());
             var kept = {};
             box.querySelectorAll('input').forEach(function (i) { kept[i.name] = i.value; });
             box.innerHTML = '';
@@ -1158,7 +1141,62 @@
                 wrap.appendChild(range);
                 box.appendChild(wrap);
             });
+        };
+
+        // ボタンの押された状態と、「さらに絞る」の段・寸法の欄の出し入れ。
+        // 寸法の欄は分類を選ぶまで出さない（案B。項目が分類ごとに違うため）。範囲が入っていれば（URL から開いたときなど）出す
+        var sync = function () {
+            var c = current();
+            form.querySelectorAll('[data-level="grp"] button').forEach(function (b) {
+                b.setAttribute('aria-pressed', b.dataset.grp === c.grp ? 'true' : 'false');
+            });
+            form.querySelectorAll('.search-step-sub').forEach(function (step) {
+                step.hidden = step.dataset.sub !== c.grp;
+                step.querySelectorAll('button').forEach(function (b) {
+                    b.setAttribute('aria-pressed', b.dataset.cat === c.cat ? 'true' : 'false');
+                });
+            });
+            var filled = Array.prototype.some.call(box.querySelectorAll('input'), function (i) { return i.value !== ''; });
+            var show = c.grp !== '' || c.cat !== '' || filled;
+            box.hidden = !show;
+            if (hint) hint.hidden = show;
+        };
+
+        // キーワードが入っているか、検索結果を見ているときは、選び直したらそのまま検索する
+        var submitIfSearching = function () {
+            var q = form.querySelector('input[name="q"]');
+            if ((q && q.value.trim() !== '') || document.getElementById('search-results')) {
+                if (form.requestSubmit) form.requestSubmit(); else form.submit();   // 公開プレビューの検索（submit を受ける）でも動くように
+            }
+        };
+
+        form.querySelectorAll('[data-level="grp"] button').forEach(function (b) {
+            b.addEventListener('click', function () {
+                if (grpInput) grpInput.value = b.dataset.grp;
+                select.value = '';
+                renderRanges();
+                sync();
+                submitIfSearching();
+            });
         });
+        form.querySelectorAll('[data-level="cat"] button').forEach(function (b) {
+            b.addEventListener('click', function () {
+                select.value = b.dataset.cat;
+                renderRanges();
+                sync();
+                submitIfSearching();
+            });
+        });
+        // カテゴリの欄が変わったとき（JS なしの欄、公開プレビューの検索結果の「さらに絞る」、URL から戻したとき）。
+        // 大分類が決まれば、親分類はその大分類の入っているもの
+        select.addEventListener('change', function () {
+            if (select.value && grpInput) grpInput.value = groupOf(select.value);
+            renderRanges();
+            sync();
+        });
+        // 公開プレビューでは、URL から戻した分類（js/static-search.js）がこれより先に入るので、項目をそろえ直す
+        renderRanges();
+        sync();
     }
 
     /* --------------------------------------------------------
