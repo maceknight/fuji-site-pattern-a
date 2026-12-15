@@ -5,8 +5,9 @@
  * 代わりに書き出しのときに作った search-index.json（全商品の文字・寸法・商品カードの HTML）を読み、
  * ブラウザの中で同じ条件で絞り込む：
  *   キーワード … 商品名・品番・種別・説明・ブランド名・ライン名・型番・品番に含まれる（大文字小文字は区別しない）
- *   分類       … 親分類（grp。パラソル／ベース…）と、その中の大分類（cat）
+ *   分類       … くくり（grp。Parasol／Base／Chair / Sofa＆Lounge / Bench…）と、その中の大分類（cat）
  *   寸法       … 寸法の1行（型番・品番ごと）が、指定した範囲をすべて満たす。値の無い項目は当たらない
+ *                （W・D が空で Φ だけの行は、索引を作るときに Φ を W・D に入れてある。searchProducts と同じ）
  * 結果の出し方は products.php の #search-results と同じ。条件は URL（?q=…&grp=…&cat=…）にも残す。
  */
 (function () {
@@ -258,11 +259,6 @@
         var more = form.querySelector('.search-more');
         if (more && (anyRange || (grp && grp.value) || cat.value)) {
             more.open = true;
-            // 寸法の欄は分類を選ぶまで隠す（js/main.js の案B）が、範囲が入っていれば出す
-            var ranges = form.querySelector('#searchRanges');
-            var hint = form.querySelector('.search-more-hint');
-            if (anyRange && ranges) ranges.hidden = false;
-            if (anyRange && hint) hint.hidden = true;
         }
         run(false);
     }

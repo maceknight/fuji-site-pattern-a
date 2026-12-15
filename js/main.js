@@ -1088,10 +1088,9 @@
         var groups = {};
         try { groups = JSON.parse(form.dataset.groups || '{}'); } catch (e) { groups = {}; }
         var grpInput = document.getElementById('searchGrp');
-        var hint = form.querySelector('.search-more-hint');
 
         // 分類のボタン（先方の残りの課題⑥ 2026-12-14）：「分類・サイズ・重量で絞り込む」を開いた中で、
-        // 親分類（パラソル／ベース／チェア・ソファ・ベンチ…）→ 中に大分類が2つ以上あれば「さらに絞る」。
+        // くくり（Parasol／Base／Chair / Sofa＆Lounge / Bench…）→ 中に大分類が2つ以上あれば「さらに絞る」。
         // JS が動くときは、カテゴリの欄（JS なしの代わり）を隠してボタンを出す
         form.classList.add('has-chips');
         var mainStep = form.querySelector('.search-step:not(.search-step-sub)');
@@ -1143,8 +1142,8 @@
             });
         };
 
-        // ボタンの押された状態と、「さらに絞る」の段・寸法の欄の出し入れ。
-        // 寸法の欄は分類を選ぶまで出さない（案B。項目が分類ごとに違うため）。範囲が入っていれば（URL から開いたときなど）出す
+        // ボタンの押された状態と、「さらに絞る」の段の出し入れ。
+        // 寸法の欄は W・D・H・wt. をいつも出し、くくりを選ぶとその項目が足される（先方の返事 2026-12-14。入れ替えは renderRanges）
         var sync = function () {
             var c = current();
             form.querySelectorAll('[data-level="grp"] button').forEach(function (b) {
@@ -1156,10 +1155,6 @@
                     b.setAttribute('aria-pressed', b.dataset.cat === c.cat ? 'true' : 'false');
                 });
             });
-            var filled = Array.prototype.some.call(box.querySelectorAll('input'), function (i) { return i.value !== ''; });
-            var show = c.grp !== '' || c.cat !== '' || filled;
-            box.hidden = !show;
-            if (hint) hint.hidden = show;
         };
 
         // キーワードが入っているか、検索結果を見ているときは、選び直したらそのまま検索する

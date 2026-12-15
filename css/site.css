@@ -899,9 +899,6 @@ h1.page-label-bar { margin: 0; font-size: inherit; font-weight: inherit; line-he
 .search-chips button:hover { border-color: var(--warm); }
 .search-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
 #productSearch.has-chips .search-cat { display: none; }
-.search-ranges[hidden] { display: none; }
-.search-more-hint { flex: 1 1 100%; margin: 0; font-size: 11.5px; color: var(--stone); letter-spacing: .04em; }
-.search-more-hint[hidden] { display: none; }
 .search-more { margin-top: 10px; }
 .search-more > summary {
     display: inline-block; cursor: pointer; list-style: none;
