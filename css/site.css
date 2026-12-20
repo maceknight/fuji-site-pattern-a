@@ -1344,8 +1344,8 @@ h1.page-label-bar { margin: 0; font-size: inherit; font-weight: inherit; line-he
 }
 
 /* ── 見本：絞り込みを左に置く並び（products.php?layout=side。js/product-search.js の sideMode）──
-   「分類・サイズ・重量で絞り込む」を開いたとき、PC では左に絞り込み、右に結果。狭い画面は今までどおり上下に並ぶ */
-@media (min-width: 1000px) {
+   「分類・サイズ・重量で絞り込む」を開いたとき、PC（幅 900px 以上）では左に絞り込み、右に結果。狭い画面は今までどおり上下に並ぶ */
+@media (min-width: 900px) {
     .products-header.is-side { display: grid; grid-template-columns: 276px minmax(0, 1fr); padding-bottom: 0; }
     .products-header.is-side > .products-lead { grid-column: 1 / -1; grid-row: 1; }
     .products-header.is-side > #productSearch { display: contents; }
@@ -1369,7 +1369,7 @@ h1.page-label-bar { margin: 0; font-size: inherit; font-weight: inherit; line-he
     .products-header.is-side .sf-chips .sf-chip .sf-chip-val { margin-left: auto; }
     .products-header.is-side .sf { margin: 8px 0 4px; max-width: none; padding: 12px 12px 14px; }
 }
-@media (max-width: 999px) {
+@media (max-width: 899px) {
     .products-header #search-results { margin: 24px -48px -32px; padding: 28px 48px; background: var(--white); }
 }
 @media (max-width: 768px) {
