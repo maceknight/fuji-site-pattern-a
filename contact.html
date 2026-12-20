@@ -161,11 +161,11 @@
 <div class="page-body">
 
         <h1 class="page-label-bar"><span class="plb-en">Contact</span><span class="plb-ja">お問い合わせ</span></h1>
-    <p class="contact-lead">
+            <p class="contact-lead">
         製品のご相談、お見積り、プリント版カタログのご請求など、お気軽にお問い合わせください。<br>
         内容によっては、お返事までお時間をいただく場合がございます。
     </p>
-
+    
     <section class="contact-body">
         <div class="contact-form-wrap">
 
@@ -174,7 +174,7 @@
                 <p class="contact-required-note"><span>*</span> は必須項目です。</p>
 
                 <form method="post" action="contact.html" novalidate>
-                    <input type="hidden" name="csrf_token" value="746e6c48cd7da4b1b37f1702fa24c88c8a8e1757aca983101b636ebea9cac708">                    <div class="cf-honeypot" aria-hidden="true">
+                    <input type="hidden" name="csrf_token" value="e69b307265a1bdb8a0c47226a3628afcaed35e57970787bbbb837e2e0496635b">                    <div class="cf-honeypot" aria-hidden="true">
                         <label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
                     </div>
 
@@ -313,7 +313,7 @@
 document.addEventListener('DOMContentLoaded', function () {
   // 静的なコピーではフォームは送れない（お問い合わせなど）。
   // 入力欄とプルダウンは触れるようにし、送信だけを止める（先方の要望 2026-11-30）。
-  // 製品一覧の検索（#productSearch）は js/static-search.js がブラウザの中で動かすので止めない
+  // 製品一覧の検索（#productSearch）は js/product-search.js がブラウザの中で動かすので止めない
   document.querySelectorAll('form:not(#productSearch)').forEach(function (form) {
     form.addEventListener('submit', function (e) { e.preventDefault(); });
     form.querySelectorAll('button[type="submit"], input[type="submit"], button:not([type])')

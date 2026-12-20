@@ -307,7 +307,7 @@
     function fitNamesWithin(container) {
         container.querySelectorAll('.product-name-sm, .scroll-label').forEach(fitName);
     }
-    // 公開プレビューの検索（tools/static/static-search.js）が、あとから足した商品カードの名前にも使う
+    // 製品一覧の検索（js/product-search.js）が、あとから足した商品カードの名前にも使う
     window.fujiFitNames = fitNamesWithin;
 
     function initNameFit() {
@@ -1075,126 +1075,6 @@
     }
 
     /* --------------------------------------------------------
-       製品一覧：カテゴリを選び直したら、寸法の項目をそのカテゴリのものに入れ替える
-       （項目の定義は config/queries.php の sizeSearchFields()。form の data-fields に入っている）
-    -------------------------------------------------------- */
-    function initProductSearch() {
-        var form = document.getElementById('productSearch');
-        var select = document.getElementById('searchCat');
-        var box = document.getElementById('searchRanges');
-        if (!form || !select || !box) return;
-        var map = {};
-        try { map = JSON.parse(form.dataset.fields || '{}'); } catch (e) { return; }
-        var groups = {};
-        try { groups = JSON.parse(form.dataset.groups || '{}'); } catch (e) { groups = {}; }
-        var grpInput = document.getElementById('searchGrp');
-
-        // 分類のボタン（先方の残りの課題⑥ 2026-12-14）：「分類・サイズ・重量で絞り込む」を開いた中で、
-        // くくり（Parasol／Base／Chair / Sofa＆Lounge / Bench…）→ 中に大分類が2つ以上あれば「さらに絞る」。
-        // JS が動くときは、カテゴリの欄（JS なしの代わり）を隠してボタンを出す
-        form.classList.add('has-chips');
-        var mainStep = form.querySelector('.search-step:not(.search-step-sub)');
-        if (mainStep) mainStep.hidden = false;
-
-        var current = function () { return { grp: grpInput ? grpInput.value : '', cat: select.value }; };
-        var groupOf = function (slug) {
-            var found = '';
-            Object.keys(groups).forEach(function (key) { if (groups[key].indexOf(slug) !== -1) found = key; });
-            return found;
-        };
-        var fieldsFor = function (c) {
-            if (c.cat) return map[c.cat] || map[''] || {};
-            if (c.grp) return map['grp:' + c.grp] || map[''] || {};
-            return map[''] || {};
-        };
-
-        // 寸法の項目を、いまの分類のものに入れ替える。入力済みの値は、同じ項目なら引き継ぐ
-        var renderRanges = function () {
-            var fields = fieldsFor(current());
-            var kept = {};
-            box.querySelectorAll('input').forEach(function (i) { kept[i.name] = i.value; });
-            box.innerHTML = '';
-            Object.keys(fields).forEach(function (key) {
-                var wrap = document.createElement('div');
-                wrap.className = 'search-filter';
-                var label = document.createElement('span');
-                label.textContent = fields[key];
-                var range = document.createElement('div');
-                range.className = 'search-range';
-                ['min', 'max'].forEach(function (side, i) {
-                    var input = document.createElement('input');
-                    input.type = 'number';
-                    input.name = side + '_' + key;
-                    input.placeholder = side === 'min' ? '下限' : '上限';
-                    input.min = '0';
-                    input.step = 'any';
-                    input.value = kept[input.name] || '';
-                    range.appendChild(input);
-                    if (i === 0) {
-                        var sep = document.createElement('span');
-                        sep.textContent = '〜';
-                        range.appendChild(sep);
-                    }
-                });
-                wrap.appendChild(label);
-                wrap.appendChild(range);
-                box.appendChild(wrap);
-            });
-        };
-
-        // ボタンの押された状態と、「さらに絞る」の段の出し入れ。
-        // 寸法の欄は W・D・H・wt. をいつも出し、くくりを選ぶとその項目が足される（先方の返事 2026-12-14。入れ替えは renderRanges）
-        var sync = function () {
-            var c = current();
-            form.querySelectorAll('[data-level="grp"] button').forEach(function (b) {
-                b.setAttribute('aria-pressed', b.dataset.grp === c.grp ? 'true' : 'false');
-            });
-            form.querySelectorAll('.search-step-sub').forEach(function (step) {
-                step.hidden = step.dataset.sub !== c.grp;
-                step.querySelectorAll('button').forEach(function (b) {
-                    b.setAttribute('aria-pressed', b.dataset.cat === c.cat ? 'true' : 'false');
-                });
-            });
-        };
-
-        // キーワードが入っているか、検索結果を見ているときは、選び直したらそのまま検索する
-        var submitIfSearching = function () {
-            var q = form.querySelector('input[name="q"]');
-            if ((q && q.value.trim() !== '') || document.getElementById('search-results')) {
-                if (form.requestSubmit) form.requestSubmit(); else form.submit();   // 公開プレビューの検索（submit を受ける）でも動くように
-            }
-        };
-
-        form.querySelectorAll('[data-level="grp"] button').forEach(function (b) {
-            b.addEventListener('click', function () {
-                if (grpInput) grpInput.value = b.dataset.grp;
-                select.value = '';
-                renderRanges();
-                sync();
-                submitIfSearching();
-            });
-        });
-        form.querySelectorAll('[data-level="cat"] button').forEach(function (b) {
-            b.addEventListener('click', function () {
-                select.value = b.dataset.cat;
-                renderRanges();
-                sync();
-                submitIfSearching();
-            });
-        });
-        // カテゴリの欄が変わったとき（JS なしの欄、公開プレビューの検索結果の「さらに絞る」、URL から戻したとき）。
-        // 大分類が決まれば、親分類はその大分類の入っているもの
-        select.addEventListener('change', function () {
-            if (select.value && grpInput) grpInput.value = groupOf(select.value);
-            renderRanges();
-            sync();
-        });
-        // 公開プレビューでは、URL から戻した分類（js/static-search.js）がこれより先に入るので、項目をそろえ直す
-        renderRanges();
-        sync();
-    }
-
-    /* --------------------------------------------------------
        関連商品の横送り（4件以上のとき）
     -------------------------------------------------------- */
     function initRelated() {
@@ -1258,7 +1138,6 @@
         initLightbox();
         initVariationHelp();
         initPicker();
-        initProductSearch();
     // お問い合わせページで、URL パラメータ（?subject=...&item=...）を受け取ってフォームに反映する
     // （PHP だけでなく静的サイトプレビューでも反映されるようにする）
     function initContactPrefill() {

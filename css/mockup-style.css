@@ -1885,29 +1885,38 @@
   }
   .contact-submit-btn:hover { background: #333; }
 
-  /* 完了メッセージ */
+  /* 完了メッセージ（送信後の contact.php?sent=1 にだけ出る。見本では JS で出していたので display:none だった） */
   .contact-success {
-    display: none;
-    padding: 64px 48px 80px;
+    padding: 16px 0 0;
     text-align: center;
     background: var(--white);
   }
   .contact-success-icon {
-    font-size: 40px; margin-bottom: 24px; color: var(--warm);
+    font-size: 32px; margin-bottom: 20px; color: var(--warm);
   }
   .contact-success-title {
     font-family: 'Cormorant Garamond', serif;
-    font-size: 28px; font-weight: 300;
+    font-size: 22px; font-weight: 300;
     color: var(--ink); margin-bottom: 16px;
   }
+  .contact-success-title span { display: inline-block; }
   .contact-success-body {
     font-size: 13px; color: var(--stone); line-height: 2.2;
+    /* 狭い画面で「ご／ざいます」のように語の途中で折れないようにする */
+    word-break: keep-all; overflow-wrap: anywhere;
   }
+  .contact-success-body .ph { display: inline-block; }
+  .contact-success-body + .contact-success-body { margin-top: 1.6em; }
 
   @media (max-width: 900px) {
     .contact-form-wrap { padding: 40px 24px 56px; }
+    .contact-success-icon { font-size: 28px; margin-bottom: 16px; }
+    .contact-success-title { font-size: 18px; }
     .contact-hero { padding: 56px 24px 48px; }
     .cf-input--half { width: 80%; }
+  }
+  @media (max-width: 700px) {
+    .contact-success-body { font-size: 12px; }
   }
 
   /* ══════════════════════════════

@@ -890,7 +890,7 @@ h1.page-label-bar { margin: 0; font-size: inherit; font-weight: inherit; line-he
    親分類 → さらに絞る（大分類）→ 寸法の順に並べる。ボタンが出ているときは、JS なしの代わりのカテゴリの欄を隠す */
 .search-step { flex: 1 1 100%; display: flex; align-items: baseline; gap: 6px 12px; }
 .search-step[hidden] { display: none; }
-.search-step-label { flex: 0 0 auto; min-width: 5em; font-size: 10.5px; color: var(--stone); letter-spacing: .04em; }
+.search-step-label { flex: 0 0 auto; min-width: 68px; font-size: 10.5px; color: var(--stone); letter-spacing: .04em; }
 .search-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .search-chips button {
     border: 1px solid var(--fog); background: var(--white); color: var(--ink); cursor: pointer;
@@ -923,6 +923,136 @@ h1.page-label-bar { margin: 0; font-size: inherit; font-weight: inherit; line-he
 .search-cats a, .search-cats button { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .search-cats a span, .search-cats button span { color: var(--stone); }
 .search-group-title { display: flex; align-items: baseline; gap: 10px; font-size: 14px; letter-spacing: .08em; margin: 26px 0 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(0,0,0,.12); }
+
+/* ── 製品一覧の検索：寸法・重量を棒グラフとつまみで決め、押さずに結果が変わる（先方の⑥ 2026-12-20。js/product-search.js）──
+   ボタン   … 「W 指定なし ▾」のように項目を1列に並べる。押した項目だけが下に開く（一度に1つ）。範囲を決めると値が出て濃くなる
+   棒グラフ … いまの分類（とキーワード、ほかの寸法の範囲）で残る型が、その寸法のどこに何件あるか。濃いところが選んでいる範囲
+   つまみ   … 両端の2つ。端まで寄せるとその側は「指定なし」。数字の欄も残す（細かい値を打つとき） */
+#productSearch.is-live .search-ranges { display: block; flex: 1 1 100%; }
+.sf-chips .sf-chip { display: inline-flex; align-items: baseline; gap: 6px; }
+.sf-chip::after { content: '▾'; font-size: 9px; color: var(--stone); }
+.sf-chip[aria-expanded="true"] { border-color: var(--ink); }
+.sf-chip[aria-expanded="true"]::after { content: '▴'; }
+.sf-chip-label { font-weight: 500; }
+.sf-chip-val { color: var(--stone); font-variant-numeric: tabular-nums; }
+.sf-chips .sf-chip.is-set { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.sf-chip.is-set .sf-chip-val, .sf-chip.is-set::after { color: rgba(255,255,255,.75); }
+.sf-chip.is-empty { opacity: .45; }
+/* 小分類のボタンの件数 */
+.search-chips .chip-n { margin-left: 6px; font-size: 10px; color: var(--stone); font-variant-numeric: tabular-nums; }
+.search-chips button[aria-pressed="true"] .chip-n { color: rgba(255,255,255,.75); }
+.search-chips button.is-zero { opacity: .45; }
+/* 開いた項目 */
+.sf {
+    --sf-pad: 8px; display: block; min-width: 0; max-width: 520px;
+    margin: 10px 0 0 80px; padding: 12px 16px 14px;   /* 左は、上のボタンの頭（ラベル 68px ＋ 間 12px）にそろえる */ background: var(--white); border: 1px solid var(--fog);
+}
+.sf[hidden] { display: none; }
+.sf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.sf .sf-label { font-size: 12px; color: var(--ink); letter-spacing: .04em; }
+.sf-clear {
+    background: none; border: 0; padding: 0; font: inherit; font-size: 11px; color: var(--stone);
+    text-decoration: underline; text-underline-offset: 3px; cursor: pointer; visibility: hidden;
+}
+.sf.is-set .sf-clear { visibility: visible; }
+.sf-hint { margin-top: 4px; font-size: 10.5px; line-height: 1.7; color: var(--stone); }
+/* 目安のボタン（いまの分類の型を4つに分けた範囲） */
+.sf-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.sf-presets[hidden] { display: none; }
+.sf-presets-label { font-size: 10.5px; color: var(--stone); margin-right: 4px; }
+.sf-presets button {
+    border: 1px solid var(--fog); background: var(--white); color: var(--ink); cursor: pointer;
+    font-family: inherit; font-size: 11.5px; padding: 4px 10px; line-height: 1.4; font-variant-numeric: tabular-nums;
+}
+.sf-presets button:hover { border-color: var(--warm); }
+.sf-presets button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.sf-presets button .chip-n { margin-left: 6px; font-size: 10px; color: var(--stone); }
+.sf-presets button[aria-pressed="true"] .chip-n { color: rgba(255,255,255,.75); }
+.sf-presets button.is-zero { opacity: .45; }
+.sf-span { white-space: nowrap; }
+.sf-graph {
+    display: flex; align-items: flex-end; gap: 1px; height: 30px; margin: 6px var(--sf-pad) 0;
+    cursor: pointer; touch-action: none; border-bottom: 1px solid var(--fog);
+}
+.sf-graph i { flex: 1 1 0; background: var(--fog); }
+.sf-graph i.on { background: var(--stone); }
+.sf.is-set .sf-graph i.on { background: var(--ink); }
+.sf-slider { position: relative; height: 22px; }
+.sf-track, .sf-fill { position: absolute; top: 10px; height: 2px; }
+.sf-track { left: var(--sf-pad); right: var(--sf-pad); background: var(--fog); }
+.sf-fill { background: var(--stone); }
+.sf.is-set .sf-fill { background: var(--ink); }
+.sf-slider input[type="range"] {
+    position: absolute; left: 0; top: 0; width: 100%; height: 22px; margin: 0; padding: 0;
+    background: none; -webkit-appearance: none; appearance: none; pointer-events: none; z-index: 2;
+}
+.sf-slider input[type="range"]::-webkit-slider-runnable-track { height: 22px; background: none; border: 0; }
+.sf-slider input[type="range"]::-moz-range-track { height: 22px; background: none; border: 0; }
+.sf-slider input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; pointer-events: auto; width: 16px; height: 16px; margin-top: 3px;
+    border-radius: 50%; background: var(--white); border: 1.5px solid var(--ink); cursor: ew-resize;
+}
+.sf-slider input[type="range"]::-moz-range-thumb {
+    pointer-events: auto; width: 13px; height: 13px; border-radius: 50%;
+    background: var(--white); border: 1.5px solid var(--ink); cursor: ew-resize;
+}
+.sf-slider input[type="range"]:focus { outline: none; }
+.sf-slider input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--warm); }
+.sf-slider input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--warm); }
+.sf .search-range { margin-top: 2px; }
+.sf .search-range input { width: 80px; padding: 5px 6px; font-size: 11.5px; }
+.sf .search-range input::placeholder { color: #c4bba9; }
+.sf.is-empty .sf-graph, .sf.is-empty .sf-slider { opacity: .45; }
+@media (max-width: 600px) {
+    .sf { margin-left: 0; max-width: none; }
+}
+/* 指で触る画面では、つまみを大きくする */
+@media (pointer: coarse) {
+    .sf { --sf-pad: 12px; }
+    .sf-slider { height: 30px; }
+    .sf-track, .sf-fill { top: 14px; }
+    .sf-slider input[type="range"], .sf-slider input[type="range"]::-webkit-slider-runnable-track,
+    .sf-slider input[type="range"]::-moz-range-track { height: 30px; }
+    .sf-slider input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: 3px; }
+    .sf-slider input[type="range"]::-moz-range-thumb { width: 21px; height: 21px; }
+}
+/* 結果の見出し：条件と件数、条件をクリア、並び順 */
+.results-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+.results-clear { background: none; border: 0; padding: 0; margin-left: 16px; font: inherit; color: var(--stone); cursor: pointer; }
+.results-count { font-size: 16px; font-weight: 500; margin: 0 2px; color: var(--ink); font-variant-numeric: tabular-nums; }
+/* いまの条件（×で1つずつ外せる） */
+#search-results .results-head .results-label { margin-bottom: 0; }
+.results-conds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 12px 0 8px; }
+.results-conds:empty { display: none; }
+.results-cond {
+    display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--fog); background: var(--white);
+    color: var(--ink); font-family: inherit; font-size: 11.5px; letter-spacing: .04em; padding: 4px 8px 4px 11px; cursor: pointer;
+    font-variant-numeric: tabular-nums;
+}
+.results-cond span { color: var(--stone); font-size: 13px; line-height: 1; }
+.results-cond:hover { border-color: var(--ink); }
+.results-cond:hover span { color: var(--ink); }
+/* あいまい検索：範囲から少しだけ外れる「近いサイズ」 */
+.results-near-jump {
+    margin-left: 14px; border: 0; background: none; padding: 0; cursor: pointer; font-family: inherit;
+    font-size: 12px; letter-spacing: .04em; color: var(--stone); text-decoration: underline; text-underline-offset: 3px;
+}
+.results-near-jump:hover { color: var(--ink); }
+.search-near { margin-top: 44px; scroll-margin-top: 90px; }
+.search-near-note { font-size: 11px; line-height: 1.8; color: var(--stone); margin: -2px 0 14px; }
+#search-results .empty-note + .search-near { margin-top: 4px; }
+.search-near-more {
+    display: block; margin: 22px auto 0; padding: 10px 28px; border: 1px solid var(--ink); background: var(--white);
+    color: var(--ink); font-family: inherit; font-size: 12px; letter-spacing: .08em; cursor: pointer;
+}
+.search-near-more:hover { background: var(--ink); color: var(--white); }
+.results-conds .results-clear { margin-left: 4px; font-size: 11.5px; text-decoration: underline; text-underline-offset: 3px; }
+.results-sort { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--stone); letter-spacing: .04em; }
+.results-sort select {
+    border: 1px solid var(--fog); background: var(--white); color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif; font-size: 12px; font-weight: 300; padding: 5px 8px;
+}
+.search-hit-size { font-size: 10px; color: var(--ink); line-height: 1.4; max-width: 120px; font-variant-numeric: tabular-nums; }
 .search-group-title span { font-size: 11px; color: var(--stone); }
 
 /* ── 商品詳細：先方アプリの詳細ページに合わせた見出し・札・仕様 ── */
@@ -1211,4 +1341,37 @@ h1.page-label-bar { margin: 0; font-size: inherit; font-weight: inherit; line-he
     .pd-size-detail-inner { overflow: visible !important; }
     .pd-spec-row, .pva-step, .pd-custom-options-group, .pd-price-box { break-inside: avoid; }
     a { color: inherit !important; text-decoration: none !important; }
+}
+
+/* ── 見本：絞り込みを左に置く並び（products.php?layout=side。js/product-search.js の sideMode）──
+   「分類・サイズ・重量で絞り込む」を開いたとき、PC では左に絞り込み、右に結果。狭い画面は今までどおり上下に並ぶ */
+@media (min-width: 1000px) {
+    .products-header.is-side { display: grid; grid-template-columns: 276px minmax(0, 1fr); padding-bottom: 0; }
+    .products-header.is-side > .products-lead { grid-column: 1 / -1; grid-row: 1; }
+    .products-header.is-side > #productSearch { display: contents; }
+    .products-header.is-side .search-bar { grid-column: 1 / -1; grid-row: 2; }
+    .products-header.is-side .search-more {
+        grid-column: 1; grid-row: 3; align-self: start; position: sticky; top: 76px;
+        max-height: calc(100vh - 92px); overflow-y: auto; scrollbar-width: thin; margin-top: 18px; padding: 0 22px 32px 0;
+    }
+    .products-header.is-side #search-results {
+        grid-column: 2; grid-row: 3; margin: 18px -48px 0 0; padding: 26px 48px 56px 32px;
+        background: var(--white); border-left: 1px solid var(--fog); min-height: 70vh;
+    }
+    .products-header.is-side .search-filters { display: block; }
+    .products-header.is-side .search-step { display: block; margin-top: 16px; }
+    .products-header.is-side .search-step[hidden] { display: none; }
+    .products-header.is-side .search-step-label {
+        display: block; min-width: 0; margin-bottom: 7px; padding-bottom: 4px;
+        border-bottom: 1px solid var(--fog); font-size: 11px; color: var(--ink);
+    }
+    .products-header.is-side .sf-chips .sf-chip { width: 100%; }
+    .products-header.is-side .sf-chips .sf-chip .sf-chip-val { margin-left: auto; }
+    .products-header.is-side .sf { margin: 8px 0 4px; max-width: none; padding: 12px 12px 14px; }
+}
+@media (max-width: 999px) {
+    .products-header #search-results { margin: 24px -48px -32px; padding: 28px 48px; background: var(--white); }
+}
+@media (max-width: 768px) {
+    .products-header #search-results { margin: 24px -24px -24px; padding: 24px; }
 }
