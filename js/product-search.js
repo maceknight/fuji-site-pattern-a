@@ -36,7 +36,7 @@
     if (!select || !grpInput || !box || !qInput) return;
 
     // 見本：絞り込みを左に置く並び（URL に ?layout=side があるときだけ。先方と相談するための見本 2026-12-20）。
-    // 「分類・サイズ・重量で絞り込む」を開くと、PC では左に絞り込み、右に製品（条件が無ければ全部）を並べる
+    // PC（幅 900px 以上）では開いたときから左に絞り込み、右に製品（条件が無ければ全部）を並べる
     var sideMode = new URLSearchParams(location.search).get('layout') === 'side';
     var headerEl = document.querySelector('.products-header');
     function markSide() {
@@ -960,6 +960,8 @@
     sortKey = params.get('sort') || '';
     if (params.get('q') !== null) { qInput.value = params.get('q'); lastQ = qInput.value.trim(); }
     if (more && (anyRange || grpInput.value || select.value)) more.open = true;
+    // 見本（?layout=side）では、PC で開いたらすぐ左に絞り込みを出す（押さなくても見えるように）
+    if (more && sideMode && window.matchMedia('(min-width: 900px)').matches) more.open = true;
     markSide();
     if (params.toString()) run(false);
 })();
